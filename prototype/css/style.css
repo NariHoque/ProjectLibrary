@@ -1,0 +1,116 @@
+/**
+ * Municipal Library - custom styles.
+ *
+ * Bulma does most of the work; this file only sets the colour theme and
+ * styles a few components of our own. Loaded after Bulma so it wins.
+ */
+
+/* ---------- Theme: Bulma 1.0 builds its colours from these variables ---------- */
+:root {
+    /* Primary colour = deep teal (#1f6f78) as hue / saturation / lightness */
+    --bulma-primary-h: 186deg;
+    --bulma-primary-s: 59%;
+    --bulma-primary-l: 30%;
+    --bulma-primary-invert-l: 100%;      /* white text on primary backgrounds */
+    --bulma-primary-on-scheme-l: 30%;    /* primary-coloured text on white */
+
+    --library-cream: #f4f1ea;
+    --library-dark: #2f3448;
+}
+
+html {
+    scroll-behavior: smooth;             /* smooth scrolling for #about, #visit links */
+}
+
+/* ---------- Accessibility: "Skip to main content" link for keyboard users ---------- */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: #fff;
+    color: var(--library-dark);
+}
+
+.skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+}
+
+/* ---------- Hero banner ---------- */
+.hero-library {
+    background: linear-gradient(135deg, #1f6f78 0%, #2f3448 100%);
+}
+
+.hero-image img {
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Service cards: equal heights in each row ---------- */
+.service-card {
+    height: 100%;
+}
+
+.service-card .card-image img {
+    object-fit: cover;
+}
+
+/* ---------- Map ---------- */
+.library-map {
+    height: 420px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--library-cream);
+    z-index: 0;                          /* keep the map below the navbar dropdown */
+}
+
+.library-map.map-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+/* ---------- Navbar: white hamburger icon on the teal bar ---------- */
+.navbar.is-primary .navbar-burger {
+    color: #fff;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    background: var(--library-dark);
+    color: #e6e6e6;
+    padding-bottom: 3rem;
+}
+
+.site-footer .title,
+.site-footer strong {
+    color: #fff;
+}
+
+.site-footer address {
+    font-style: normal;
+}
+
+.site-footer a {
+    color: #f2cc8f;
+}
+
+/* ---------- Mobile adjustments (Bulma's mobile breakpoint is 768px) ---------- */
+@media screen and (max-width: 768px) {
+    .hero-library .title.is-1 {
+        font-size: 2.25rem;
+    }
+
+    .library-map {
+        height: 300px;
+    }
+
+    .navbar-menu .buttons .button,
+    .navbar-menu .buttons form {
+        width: 100%;
+    }
+}
