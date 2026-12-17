@@ -114,3 +114,34 @@ html {
         width: 100%;
     }
 }
+
+/* ---------- Login / register forms ---------- */
+.auth-box {
+    padding: 2rem;
+}
+
+/* Show the registration code in capitals as it is typed (the server also uppercases it) */
+#registration_code {
+    text-transform: uppercase;
+}
+
+/* Live password checklist: grey circle -> green tick when a rule is met */
+.password-checklist {
+    margin-top: -0.25rem;
+}
+
+.password-checklist li {
+    color: #7a7a7a;
+}
+
+.password-checklist li::before {
+    content: "○ ";
+}
+
+.password-checklist li.is-met {
+    color: #257953;
+}
+
+.password-checklist li.is-met::before {
+    content: "✓ ";
+}
