@@ -78,6 +78,12 @@ html {
 .navbar .tag.navbar-user {
     background-color: rgba(255, 255, 255, 0.18);
     color: #fff;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;   /* long names end with "..." */
+    white-space: nowrap;
+    display: inline-block;
+    line-height: 2em;
 }
 
 /* ---------- Footer ---------- */
@@ -170,4 +176,10 @@ html {
 .planned-list {
     list-style: disc;
     margin-left: 1.25rem;
+}
+
+/* Let long usernames and emails wrap on small screens */
+.dashboard .title,
+.dashboard td {
+    overflow-wrap: anywhere;
 }

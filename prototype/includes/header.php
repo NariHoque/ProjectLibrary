@@ -66,7 +66,7 @@ $flash       = get_flash();
                 <div class="navbar-item">
                     <?php if (Auth::check()): ?>
                         <div class="buttons">
-                            <span class="tag is-medium navbar-user">
+                            <span class="tag is-medium navbar-user is-hidden-desktop-only">
                                 <?= e(Auth::username()) ?>&nbsp;·&nbsp;<?= e(Role::label((int) Auth::roleId())) ?>
                             </span>
                             <a class="button is-light" href="<?= e(url('dashboard/index.php')) ?>">
