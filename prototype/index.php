@@ -1,9 +1,6 @@
 <?php
 /**
- * Public home page of the library.
- *
- * Shows the library information, services, an interactive Leaflet map
- * and the Login / Register buttons. Accessible to everyone.
+ * Public home page: library info, services and map.
  *
  * @package MunicipalLibrary
  */
@@ -16,7 +13,7 @@ $pageTitle   = 'Welcome';
 $loadLeaflet = true;
 $pageScripts = ['js/map.js'];
 
-/** Service cards shown in the "Services" section. */
+/** Service cards. */
 $services = [
     [
         'image' => 'pictures/lending.svg',
@@ -47,14 +44,14 @@ $services = [
 require APP_ROOT . '/includes/header.php';
 ?>
 
-<!-- ===================== HERO ===================== -->
+<!-- Hero -->
 <section class="hero is-medium hero-library">
     <div class="hero-body">
         <div class="container">
             <div class="columns is-vcentered is-variable is-8-desktop">
                 <div class="column is-7">
                     <p class="mb-3">
-                        <!-- Filled in by js/main.js using the opening hours below -->
+                        <!-- "Open now" badge (set by main.js) -->
                         <span id="open-status" class="tag is-medium is-hidden"
                               data-schedule="<?= e(Library::openingHoursJson()) ?>"
                               data-timezone="<?= e(Library::TIMEZONE) ?>"></span>
@@ -93,7 +90,7 @@ require APP_ROOT . '/includes/header.php';
     </div>
 </section>
 
-<!-- ===================== ABOUT ===================== -->
+<!-- About -->
 <section id="about" class="section">
     <div class="container">
         <div class="columns is-variable is-8-desktop">
@@ -130,13 +127,13 @@ require APP_ROOT . '/includes/header.php';
     </div>
 </section>
 
-<!-- ===================== SERVICES ===================== -->
+<!-- Services -->
 <section id="services" class="section has-background-light">
     <div class="container">
         <h2 class="title is-2 has-text-centered">Our services</h2>
         <p class="subtitle has-text-centered">Everything you need to read, learn and study.</p>
 
-        <!-- is-multiline lets the cards wrap: 1 per row on mobile, 2 on tablet, 4 on desktop -->
+        <!-- 1 card per row on mobile, 2 on tablet, 4 on desktop -->
         <div class="columns is-multiline">
             <?php foreach ($services as $service): ?>
                 <div class="column is-12-mobile is-6-tablet is-3-desktop">
@@ -158,15 +155,14 @@ require APP_ROOT . '/includes/header.php';
     </div>
 </section>
 
-<!-- ===================== VISIT US / MAP ===================== -->
+<!-- Visit us / map -->
 <section id="visit" class="section">
     <div class="container">
         <h2 class="title is-2">Visit us</h2>
 
         <div class="columns is-variable is-6-desktop">
             <div class="column is-7">
-                <!-- js/map.js turns this empty div into a Leaflet map.
-                     PHP writes the data-* attributes; JavaScript reads them. -->
+                <!-- map.js builds the map here from the data-* values -->
                 <div id="library-map" class="library-map"
                      role="region" aria-label="Map showing the location of the library"
                      data-lat="<?= e(Library::LATITUDE) ?>"

@@ -1,23 +1,15 @@
 /**
- * @file Creates the interactive Leaflet map on the home page.
- *
- * PHP writes the library's position into data-* attributes on
- * <div id="library-map">, and this script reads them. Keeping the
- * values in the HTML means this file never needs editing when the
- * address changes.
- *
- * Requires the Leaflet library (global "L"), loaded before this file.
+ * @file Leaflet map on the home page. Reads the position from the data-* attributes.
  */
 
 'use strict';
 
 /**
- * Build the popup content with DOM methods instead of an HTML string,
- * so text can never be interpreted as HTML (safe against XSS).
+ * Makes the marker popup (with textContent, so it's safe).
  *
  * @param {string} name    Library name.
- * @param {string} address Library address.
- * @returns {HTMLElement} Element to show inside the marker popup.
+ * @param {string} address Address.
+ * @returns {HTMLElement}
  */
 function buildPopupContent(name, address) {
     const wrapper = document.createElement('div');
@@ -30,10 +22,10 @@ function buildPopupContent(name, address) {
 }
 
 /**
- * Show a readable message in place of the map when it cannot load.
+ * Shows a message if the map can't load.
  *
- * @param {HTMLElement} container The map element.
- * @param {string} message Text to show.
+ * @param {HTMLElement} container Map element.
+ * @param {string} message Message.
  * @returns {void}
  */
 function showMapError(container, message) {
@@ -42,13 +34,13 @@ function showMapError(container, message) {
 }
 
 /**
- * Turn the given element into a Leaflet map with a marker on the library.
+ * Creates the map with a marker on the library.
  *
- * @param {HTMLElement} container Element with data-lat, data-lng, data-zoom, data-name, data-address.
- * @returns {?L.Map} The created map, or null if it could not be created.
+ * @param {HTMLElement} container Map element.
+ * @returns {?L.Map} The map, or null.
  */
 function initLibraryMap(container) {
-    // If the CDN was unreachable, Leaflet's global "L" will not exist.
+    // Leaflet didn't load.
     if (typeof L === 'undefined') {
         showMapError(container, `The map could not be loaded. Address: ${container.dataset.address}`);
         return null;
@@ -63,10 +55,10 @@ function initLibraryMap(container) {
         return null;
     }
 
-    // scrollWheelZoom off: scrolling down the page should not zoom the map by accident.
+    // No scroll zoom, so scrolling the page doesn't zoom the map.
     const map = L.map(container, { scrollWheelZoom: false }).setView([lat, lng], zoom);
 
-    // Map images ("tiles") from OpenStreetMap. Attribution is required by their licence.
+    // OpenStreetMap tiles (attribution required).
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -77,7 +69,7 @@ function initLibraryMap(container) {
         .bindPopup(buildPopupContent(container.dataset.name, container.dataset.address))
         .openPopup();
 
-    // Allow wheel zoom only after the user clicks the map, and stop again when they leave it.
+    // Scroll zoom only after clicking the map.
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
 

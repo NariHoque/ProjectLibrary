@@ -1,6 +1,6 @@
 <?php
 /**
- * Authentication, sessions and role-based access control (RBAC).
+ * Login, logout, sessions and role checks.
  *
  * @package MunicipalLibrary
  */
@@ -8,21 +8,15 @@
 declare(strict_types=1);
 
 /**
- * Everything to do with "who is logged in and what may they open".
- *
- * All methods are static because there is only one session per request,
- * so there is nothing to create multiple objects of. Pages simply call:
- *     Auth::requireLogin();                 // any logged-in user
- *     Auth::requireRole(Role::LIBRARIAN);   // librarians only
+ * Handles the logged-in user and page access.
  */
 final class Auth
 {
-    /** Custom session cookie name (instead of PHP's default PHPSESSID). */
+    /** Name of the session cookie. */
     private const SESSION_NAME = 'LIBRARY_SESSION';
 
     /**
-     * Start the PHP session with secure cookie settings.
-     * Called once per request by includes/init.php.
+     * Starts the session with safe cookie settings.
      *
      * @return void
      */
@@ -34,27 +28,27 @@ final class Auth
 
         $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 
-        // Reject session IDs the server did not create itself.
+        // Only accept session IDs made by the server.
         ini_set('session.use_strict_mode', '1');
 
         session_name(self::SESSION_NAME);
         session_set_cookie_params([
-            'lifetime' => 0,          // cookie deleted when the browser closes
+            'lifetime' => 0,          // until the browser closes
             'path'     => '/',
-            'secure'   => $isHttps,   // only sent over HTTPS when available
-            'httponly' => true,       // JavaScript cannot read it (limits XSS damage)
-            'samesite' => 'Lax',      // not sent on most cross-site requests (limits CSRF)
+            'secure'   => $isHttps,   // HTTPS only when available
+            'httponly' => true,       // JavaScript can't read it
+            'samesite' => 'Lax',      // not sent from other sites
         ]);
 
         session_start();
     }
 
     /**
-     * Try to log in with email and password.
+     * Checks the login details and logs the user in.
      *
-     * @param string $email    Email typed by the user.
-     * @param string $password Password typed by the user.
-     * @return bool True on success (session created), false if credentials are wrong.
+     * @param string $email    Email.
+     * @param string $password Password.
+     * @return bool True if the login worked.
      */
     public static function attempt(string $email, string $password): bool
     {
@@ -71,17 +65,14 @@ final class Auth
     }
 
     /**
-     * Store the logged-in user in the session.
+     * Saves the user in the session.
      *
-     * session_regenerate_id(true) gives the user a brand-new session ID at
-     * login, which defeats "session fixation" (an attacker planting a known
-     * session ID before the victim logs in).
-     *
-     * @param array<string, mixed> $user Row with user_id, username and role_id.
+     * @param array<string, mixed> $user User row.
      * @return void
      */
     public static function login(array $user): void
     {
+        // New session ID at login (stops session fixation).
         session_regenerate_id(true);
 
         $_SESSION['user_id']  = (int) $user['user_id'];
@@ -90,8 +81,7 @@ final class Auth
     }
 
     /**
-     * Log out completely: empty the session data, delete the session
-     * cookie in the browser, and destroy the session file on the server.
+     * Logs out: clears the session, deletes the cookie and destroys the session.
      *
      * @return void
      */
@@ -102,7 +92,7 @@ final class Auth
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
             setcookie(session_name(), '', [
-                'expires'  => time() - 42000,   // a date in the past = delete
+                'expires'  => time() - 42000,   // past date = delete
                 'path'     => $params['path'],
                 'domain'   => $params['domain'],
                 'secure'   => $params['secure'],
@@ -115,9 +105,9 @@ final class Auth
     }
 
     /**
-     * Is someone logged in?
+     * Is a user logged in?
      *
-     * @return bool True if the session holds a user_id.
+     * @return bool
      */
     public static function check(): bool
     {
@@ -125,9 +115,9 @@ final class Auth
     }
 
     /**
-     * ID of the logged-in user.
+     * Logged-in user's ID.
      *
-     * @return int|null User ID, or null for guests.
+     * @return int|null Null for guests.
      */
     public static function id(): ?int
     {
@@ -135,9 +125,9 @@ final class Auth
     }
 
     /**
-     * Username of the logged-in user.
+     * Logged-in user's username.
      *
-     * @return string|null Username, or null for guests.
+     * @return string|null Null for guests.
      */
     public static function username(): ?string
     {
@@ -145,9 +135,9 @@ final class Auth
     }
 
     /**
-     * Role ID of the logged-in user.
+     * Logged-in user's role ID.
      *
-     * @return int|null Role::MEMBER, Role::LIBRARIAN, or null for guests.
+     * @return int|null Null for guests.
      */
     public static function roleId(): ?int
     {
@@ -155,10 +145,10 @@ final class Auth
     }
 
     /**
-     * Does the logged-in user have one of the given roles?
+     * Does the user have one of these roles?
      *
-     * @param int ...$roleIds One or more allowed role IDs.
-     * @return bool True if the user's role is in the list.
+     * @param int ...$roleIds Allowed roles.
+     * @return bool
      */
     public static function hasRole(int ...$roleIds): bool
     {
@@ -166,8 +156,7 @@ final class Auth
     }
 
     /**
-     * Guard for pages that need ANY logged-in user.
-     * Guests are sent to the login page.
+     * Sends guests to the login page.
      *
      * @return void
      */
@@ -180,11 +169,9 @@ final class Auth
     }
 
     /**
-     * Guard for role-specific pages (the RBAC check).
-     * Guests go to login; logged-in users with the wrong role
-     * get the "Forbidden Action" page.
+     * Only lets the given roles open the page.
      *
-     * @param int ...$roleIds Role IDs allowed to open the page.
+     * @param int ...$roleIds Allowed roles.
      * @return void
      */
     public static function requireRole(int ...$roleIds): void
@@ -197,9 +184,9 @@ final class Auth
     }
 
     /**
-     * Stop the request with HTTP 403 and the "Forbidden Action" page.
+     * Shows the "Forbidden Action" page (HTTP 403) and stops.
      *
-     * @return void Never returns.
+     * @return void
      */
     public static function forbidden(): void
     {

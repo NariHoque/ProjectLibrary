@@ -1,12 +1,7 @@
 <?php
 /**
- * Shared page header: <head>, navigation bar and flash message.
- *
- * Every page includes this file, so the navbar is written once and looks
- * the same everywhere. Set these variables BEFORE including it:
- *
- *   $pageTitle   (string, optional) Text shown in the browser tab.
- *   $loadLeaflet (bool, optional)   true on pages that show the map.
+ * Page header and navbar used on every page.
+ * Optional: set $pageTitle and $loadLeaflet before including it.
  *
  * @package MunicipalLibrary
  */
@@ -26,16 +21,16 @@ $flash       = get_flash();
     <title><?= e($pageTitle) ?></title>
     <link rel="icon" href="<?= e(url('pictures/logo.svg')) ?>" type="image/svg+xml">
 
-    <!-- Bulma CSS framework (loaded from a CDN) -->
+    <!-- Bulma CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
 
     <?php if ($loadLeaflet): ?>
-    <!-- Leaflet map library CSS. "integrity" makes the browser refuse a tampered file. -->
+    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <?php endif; ?>
 
-    <!-- Our own styles come LAST so they can override Bulma's defaults -->
+    <!-- Our styles (after Bulma) -->
     <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
 </head>
 <body>
@@ -49,7 +44,7 @@ $flash       = get_flash();
                 <strong class="ml-2"><?= e(APP_NAME) ?></strong>
             </a>
 
-            <!-- Hamburger button: only visible on mobile/tablet, toggled by js/main.js -->
+            <!-- Mobile menu button -->
             <a role="button" class="navbar-burger" aria-label="Open menu"
                aria-expanded="false" aria-controls="main-navbar" data-target="main-navbar">
                 <span aria-hidden="true"></span>
@@ -71,11 +66,13 @@ $flash       = get_flash();
                 <div class="navbar-item">
                     <?php if (Auth::check()): ?>
                         <div class="buttons">
+                            <span class="tag is-medium navbar-user">
+                                <?= e(Auth::username()) ?>&nbsp;·&nbsp;<?= e(Role::label((int) Auth::roleId())) ?>
+                            </span>
                             <a class="button is-light" href="<?= e(url('dashboard/index.php')) ?>">
                                 My dashboard
                             </a>
-                            <!-- Logout is a POST form with a CSRF token, so another site
-                                 cannot log the user out with a hidden link or image. -->
+                            <!-- Logout form (POST + CSRF token) -->
                             <form action="<?= e(url('logout.php')) ?>" method="post" class="is-inline">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="button is-primary is-inverted is-outlined">

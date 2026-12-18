@@ -1,6 +1,6 @@
 <?php
 /**
- * Public information about the library.
+ * Library details.
  *
  * @package MunicipalLibrary
  */
@@ -8,46 +8,39 @@
 declare(strict_types=1);
 
 /**
- * Holds the library's public details (address, contact, map position,
- * opening hours) in ONE place. The home page, the footer and the map all
- * read from here, so changing the address means editing a single line.
- *
- * The address, phone number and coordinates below are SAMPLE values:
- * replace them with the library location you want to show.
+ * The library's address, contact info, map position and opening hours.
+ * Used by the home page, footer and map.
  */
 final class Library
 {
-    /** Full name shown on the home page. */
+    /** Library name. */
     public const NAME = 'Municipal Library';
 
-    /** Short slogan shown under the name. */
+    /** Slogan. */
     public const TAGLINE = 'Books, study spaces and community events, open to everyone.';
 
-    /** Street address (sample). */
+    /** Address. */
     public const ADDRESS = '1 Library Street, 105 57 Athens, Greece';
 
-    /** Contact phone number (sample). */
+    /** Phone number. */
     public const PHONE = '+30 210 000 0000';
 
-    /** Contact email (.example is a reserved, never-real domain). */
+    /** Email. */
     public const EMAIL = 'info@library.example';
 
-    /** Map marker latitude (sample: central Athens). */
+    /** Map latitude. */
     public const LATITUDE = 37.9755;
 
-    /** Map marker longitude (sample: central Athens). */
+    /** Map longitude. */
     public const LONGITUDE = 23.7348;
 
-    /** Initial map zoom level (1 = whole world, 19 = single building). */
+    /** Map zoom level. */
     public const MAP_ZOOM = 16;
 
-    /** Time zone used to decide whether the library is open now. */
+    /** Time zone for the "Open now" badge. */
     public const TIMEZONE = 'Europe/Athens';
 
-    /**
-     * Weekly opening hours, keyed by ISO day number (1 = Monday ... 7 = Sunday).
-     * null means closed all day. Times are 24-hour "HH:MM".
-     */
+    /** Opening hours (1 = Monday ... 7 = Sunday, null = closed). */
     public const OPENING_HOURS = [
         1 => ['09:00', '20:00'],
         2 => ['09:00', '20:00'],
@@ -58,17 +51,16 @@ final class Library
         7 => null,
     ];
 
-    /** Short English day names, keyed by ISO day number. */
+    /** Short day names. */
     private const DAY_NAMES = [
         1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu',
         5 => 'Fri', 6 => 'Sat', 7 => 'Sun',
     ];
 
     /**
-     * Group consecutive days that share the same hours, for display.
-     * Example result: [['days' => 'Mon – Fri', 'hours' => '09:00 – 20:00'], ...]
+     * Groups days with the same hours, e.g. "Mon – Fri".
      *
-     * @return array<int, array{days: string, hours: string}> Rows for an hours table.
+     * @return array<int, array{days: string, hours: string}>
      */
     public static function groupedOpeningHours(): array
     {
@@ -96,11 +88,9 @@ final class Library
     }
 
     /**
-     * Opening hours as JSON, for the "Open now" badge in js/main.js.
-     * Because the array keys start at 1 (not 0), json_encode() produces
-     * a JSON object keyed by day number rather than a list.
+     * Opening hours as JSON for the "Open now" badge.
      *
-     * @return string JSON object such as {"1":["09:00","20:00"],...,"7":null}.
+     * @return string
      */
     public static function openingHoursJson(): string
     {
@@ -108,9 +98,9 @@ final class Library
     }
 
     /**
-     * OpenStreetMap link that opens walking/driving directions to the library.
+     * OpenStreetMap directions link.
      *
-     * @return string URL.
+     * @return string
      */
     public static function directionsUrl(): string
     {
@@ -122,11 +112,11 @@ final class Library
     }
 
     /**
-     * Build one display row for a range of days.
+     * Makes one row of the hours table.
      *
-     * @param int $firstDay ISO number of the first day in the range.
-     * @param int $lastDay  ISO number of the last day in the range.
-     * @return array{days: string, hours: string} One table row.
+     * @param int $firstDay First day.
+     * @param int $lastDay  Last day.
+     * @return array{days: string, hours: string}
      */
     private static function formatRow(int $firstDay, int $lastDay): array
     {

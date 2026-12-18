@@ -1,6 +1,6 @@
 <?php
 /**
- * User data access.
+ * User database queries.
  *
  * @package MunicipalLibrary
  */
@@ -8,27 +8,22 @@
 declare(strict_types=1);
 
 /**
- * Reads and writes rows of the `users` table.
- *
- * All SQL for users lives here (and nowhere else), always as prepared
- * statements. Pages never write SQL themselves: they call these methods.
+ * Reads and saves users in the users table.
  */
 final class User
 {
     /**
-     * @param PDO $db Database connection (usually Database::getConnection()).
-     *                Passing it in ("dependency injection") keeps the class
-     *                independent of where the connection comes from.
+     * @param PDO $db Database connection.
      */
     public function __construct(private PDO $db)
     {
     }
 
     /**
-     * Find a user by ID. The password hash is deliberately NOT selected.
+     * Finds a user by ID (without the password hash).
      *
      * @param int $userId User ID.
-     * @return array<string, mixed>|null User row, or null if not found.
+     * @return array<string, mixed>|null User row, or null.
      */
     public function findById(int $userId): ?array
     {
@@ -43,10 +38,10 @@ final class User
     }
 
     /**
-     * Check whether an email address is already registered.
+     * Is this email already registered?
      *
-     * @param string $email Email to look up.
-     * @return bool True if taken.
+     * @param string $email Email.
+     * @return bool
      */
     public function emailExists(string $email): bool
     {
@@ -57,10 +52,10 @@ final class User
     }
 
     /**
-     * Check whether a username is already taken.
+     * Is this username already taken?
      *
-     * @param string $username Username to look up.
-     * @return bool True if taken.
+     * @param string $username Username.
+     * @return bool
      */
     public function usernameExists(string $username): bool
     {
@@ -71,16 +66,13 @@ final class User
     }
 
     /**
-     * Create a new user account. The password is hashed here, so plain
-     * text passwords never reach the database.
+     * Creates a user with a hashed password.
      *
-     * Validation (format, codes, duplicates) is done BEFORE calling this.
-     *
-     * @param string $username Unique username.
-     * @param string $email    Unique email address.
-     * @param string $password Plain-text password typed by the user.
-     * @param int    $roleId   Role::MEMBER or Role::LIBRARIAN.
-     * @return int The new user's ID.
+     * @param string $username Username.
+     * @param string $email    Email.
+     * @param string $password Plain password (it gets hashed).
+     * @param int    $roleId   Role ID.
+     * @return int New user ID.
      */
     public function create(string $username, string $email, string $password, int $roleId): int
     {
@@ -99,15 +91,11 @@ final class User
     }
 
     /**
-     * Check an email/password pair (used by login).
+     * Checks an email and password for login.
      *
-     * password_verify() re-hashes the typed password with the salt stored
-     * inside the hash and compares the results. If PHP's default algorithm
-     * has become stronger since the hash was made, the hash is upgraded.
-     *
-     * @param string $email    Email typed at login.
-     * @param string $password Password typed at login.
-     * @return array<string, mixed>|null User row WITHOUT the hash, or null if wrong.
+     * @param string $email    Email.
+     * @param string $password Password.
+     * @return array<string, mixed>|null User row without the hash, or null if wrong.
      */
     public function verifyCredentials(string $email, string $password): ?array
     {
@@ -123,6 +111,7 @@ final class User
             return null;
         }
 
+        // Upgrade old hashes if PHP's default algorithm changed.
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
             $this->updatePasswordHash((int) $user['user_id'], $password);
         }
@@ -133,10 +122,10 @@ final class User
     }
 
     /**
-     * Replace a user's stored hash with a fresh one.
+     * Saves a new password hash.
      *
      * @param int    $userId   User ID.
-     * @param string $password Plain-text password.
+     * @param string $password Plain password.
      * @return void
      */
     private function updatePasswordHash(int $userId, string $password): void
@@ -151,10 +140,10 @@ final class User
     }
 
     /**
-     * Store and compare emails in one consistent form (trimmed, lowercase).
+     * Trims an email and makes it lowercase.
      *
-     * @param string $email Raw email.
-     * @return string Normalised email.
+     * @param string $email Email.
+     * @return string
      */
     private static function normaliseEmail(string $email): string
     {

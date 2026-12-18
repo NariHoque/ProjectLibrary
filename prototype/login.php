@@ -1,9 +1,6 @@
 <?php
 /**
- * Login page: shows the form (GET) and checks the credentials (POST).
- *
- * On success Auth::attempt() creates the session (user_id, username,
- * role_id) and the user is sent to the common dashboard.
+ * Login page: shows the form and logs the user in.
  *
  * @package MunicipalLibrary
  */
@@ -39,8 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('dashboard/index.php');
             }
 
-            // One message for both cases, so attackers cannot find out
-            // which email addresses have accounts.
+            // Same message for wrong email or password.
             $v->addError('form', 'Incorrect email or password.');
         }
 

@@ -1,14 +1,7 @@
 <?php
 /**
- * Shared page footer: library contact details, opening hours and scripts.
- *
- * Optional variables set by the page BEFORE including the header:
- *
- *   $loadLeaflet (bool)     true to load the Leaflet JavaScript library.
- *   $pageScripts (string[]) extra scripts for this page, e.g. ['js/map.js'].
- *
- * Scripts are placed at the end of <body> so the HTML is already on the
- * page when they run, and the page appears without waiting for them.
+ * Page footer and scripts used on every page.
+ * Optional: set $pageScripts for extra scripts.
  *
  * @package MunicipalLibrary
  */
@@ -53,12 +46,12 @@ $pageScripts = $pageScripts ?? [];
 </footer>
 
 <?php if ($loadLeaflet ?? false): ?>
-<!-- Leaflet map library (external JS loaded from a CDN, with an integrity check) -->
+<!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <?php endif; ?>
 
-<!-- Our scripts used on every page (navbar menu, dismissible messages, "Open now" badge) -->
+<!-- Main script -->
 <script src="<?= e(url('js/main.js')) ?>"></script>
 
 <?php foreach ($pageScripts as $script): ?>

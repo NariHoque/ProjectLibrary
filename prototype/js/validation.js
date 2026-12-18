@@ -1,57 +1,45 @@
 /**
- * @file Client-side form validation for the registration and login forms.
- *
- * Why validate in the browser at all if PHP checks everything again?
- * For the USER: mistakes are shown instantly, next to the field, without
- * a round trip to the server. It is NOT security: anyone can switch
- * JavaScript off or send a request directly, so register.php and
- * login.php repeat every rule with the Validator class.
- *
- * The rules below mirror the PHP rules exactly. The registration code is
- * only checked for format here: the real codes must never be sent to the
- * browser, because anyone can read JavaScript files.
+ * @file Form validation for the register and login forms.
+ * PHP checks everything again on the server. The real registration
+ * codes are not in this file, only their format.
  */
 
 'use strict';
 
 /**
- * A rule receives the field's value and the whole form, and returns an
- * error message, or '' if the value is fine.
+ * A rule returns an error message, or '' if the value is fine.
  *
  * @callback Rule
- * @param {string} value Current value of the field.
- * @param {HTMLFormElement} form The form (for rules comparing two fields).
- * @returns {string} Error message, or '' when valid.
+ * @param {string} value Field value.
+ * @param {HTMLFormElement} form The form.
+ * @returns {string}
  */
 
-/** Simple email check (the server uses PHP's stricter FILTER_VALIDATE_EMAIL). */
+/** Simple email pattern. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Small factories that build reusable rules.
- * e.g. required('Email') returns a function that checks the value is not empty.
- */
+/** Functions that make validation rules. */
 const rule = {
     /**
-     * @param {string} label Field name used in the message.
+     * @param {string} label Field name.
      * @returns {Rule}
      */
     required: (label) => (value) => (value.trim() === '' ? `${label} is required.` : ''),
 
     /**
-     * @param {number} min Minimum length.
-     * @param {number} max Maximum length.
-     * @param {string} label Field name used in the message.
+     * @param {number} min Min length.
+     * @param {number} max Max length.
+     * @param {string} label Field name.
      * @returns {Rule}
      */
     length: (min, max, label) => (value) => {
-        const length = [...value].length; // counts characters correctly, even emoji
+        const length = [...value].length; // count characters
         return length < min || length > max ? `${label} must be between ${min} and ${max} characters.` : '';
     },
 
     /**
-     * @param {RegExp} pattern Pattern the value must match.
-     * @param {string} message Message if it does not.
+     * @param {RegExp} pattern Pattern.
+     * @param {string} message Error message.
      * @returns {Rule}
      */
     pattern: (pattern, message) => (value) => (pattern.test(value) ? '' : message),
@@ -60,16 +48,15 @@ const rule = {
     email: (value) => (EMAIL_PATTERN.test(value.trim()) ? '' : 'Enter a valid email address, e.g. name@example.com.'),
 
     /**
-     * @param {string} otherField Name of the field this one must equal.
-     * @param {string} message Message if they differ.
+     * @param {string} otherField Field it must equal.
+     * @param {string} message Error message.
      * @returns {Rule}
      */
     matches: (otherField, message) => (value, form) => (value === form.elements[otherField].value ? '' : message),
 };
 
 /**
- * Rules for each form, keyed by the form's data-validate attribute and then
- * by field name. Rules run in order and the first failure is shown.
+ * Rules for each form and field.
  *
  * @type {Object<string, Object<string, Rule[]>>}
  */
@@ -106,11 +93,10 @@ const FORM_RULES = {
 };
 
 /**
- * Show an error under a field and mark it red (Bulma's is-danger class).
- * Select boxes keep the red style on their wrapping <div class="select">.
+ * Shows or clears a field's error.
  *
- * @param {HTMLInputElement|HTMLSelectElement} field The form control.
- * @param {string} message Error text ('' clears the error).
+ * @param {HTMLInputElement|HTMLSelectElement} field Field.
+ * @param {string} message Error ('' to clear).
  * @returns {void}
  */
 function setFieldError(field, message) {
@@ -127,12 +113,12 @@ function setFieldError(field, message) {
 }
 
 /**
- * Run all rules for one field and display the result.
+ * Checks one field.
  *
  * @param {HTMLFormElement} form The form.
  * @param {string} name Field name.
- * @param {Rule[]} rules Rules for that field.
- * @returns {boolean} True if the field is valid.
+ * @param {Rule[]} rules Rules.
+ * @returns {boolean} True if valid.
  */
 function validateField(form, name, rules) {
     const field = form.elements[name];
@@ -156,17 +142,17 @@ function validateField(form, name, rules) {
 }
 
 /**
- * Validate every field of a form.
+ * Checks every field of a form.
  *
  * @param {HTMLFormElement} form The form.
- * @param {Object<string, Rule[]>} rules Rules for this form.
- * @returns {boolean} True if every field is valid.
+ * @param {Object<string, Rule[]>} rules Rules.
+ * @returns {boolean} True if all valid.
  */
 function validateForm(form, rules) {
     let allValid = true;
 
     Object.entries(rules).forEach(([name, fieldRules]) => {
-        // Run EVERY field (no early exit) so all errors appear at once.
+        // Check all fields so every error shows.
         if (!validateField(form, name, fieldRules)) {
             allValid = false;
         }
@@ -176,13 +162,9 @@ function validateForm(form, rules) {
 }
 
 /**
- * Attach validation to a form:
- * - on submit: check everything, block sending if anything is wrong;
- * - when leaving a field (blur): check that field;
- * - while typing in a field that already shows an error: re-check live,
- *   so the message disappears as soon as it is fixed.
+ * Sets up validation on submit, blur and typing.
  *
- * @param {HTMLFormElement} form A form with a data-validate attribute.
+ * @param {HTMLFormElement} form The form.
  * @returns {void}
  */
 function initFormValidation(form) {
@@ -194,7 +176,7 @@ function initFormValidation(form) {
 
     form.addEventListener('submit', (event) => {
         if (!validateForm(form, rules)) {
-            event.preventDefault(); // stop the form from being sent
+            event.preventDefault(); // stop sending
             const firstInvalid = form.querySelector('[aria-invalid="true"]');
             if (firstInvalid) {
                 firstInvalid.focus();
@@ -222,7 +204,7 @@ function initFormValidation(form) {
         });
     });
 
-    // Changing the password must re-check "confirm password" if it was already typed.
+    // Re-check "confirm password" when the password changes.
     const password = form.elements.password;
     const confirm = form.elements.confirm_password;
 
@@ -236,9 +218,9 @@ function initFormValidation(form) {
 }
 
 /**
- * Live password checklist (ticks each requirement as it is met).
+ * Updates the password checklist while typing.
  *
- * @param {HTMLElement} list <ul data-password-checklist="fieldName"> element.
+ * @param {HTMLElement} list Checklist element.
  * @returns {void}
  */
 function initPasswordChecklist(list) {
@@ -254,10 +236,10 @@ function initPasswordChecklist(list) {
         number: (value) => /\d/.test(value),
     };
 
-    // The checklist replaces the static hint text (which stays for users without JavaScript).
+    // Hide the plain hint when the checklist is shown.
     const staticHint = document.getElementById(`${input.id}-help`);
     if (staticHint) {
-        staticHint.hidden = true;
+        staticHint.classList.add('is-hidden');
     }
     list.hidden = false;
 
@@ -272,9 +254,9 @@ function initPasswordChecklist(list) {
 }
 
 /**
- * "Show / Hide" button next to a password input.
+ * Show/Hide button for a password field.
  *
- * @param {HTMLButtonElement} button Button with data-toggle-password="fieldId".
+ * @param {HTMLButtonElement} button The button.
  * @returns {void}
  */
 function initPasswordToggle(button) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * User role definitions.
+ * User roles.
  *
  * @package MunicipalLibrary
  */
@@ -8,24 +8,21 @@
 declare(strict_types=1);
 
 /**
- * Named constants for the rows of the `roles` table, plus role helpers.
- *
- * Writing Role::LIBRARIAN instead of the "magic number" 2 makes code
- * self-explanatory and means the number lives in exactly one place.
+ * Role IDs from the roles table, plus role helpers.
  */
 final class Role
 {
-    /** role_id of the Member role (see roles table). */
+    /** Member role ID. */
     public const MEMBER = 1;
 
-    /** role_id of the Librarian role (see roles table). */
+    /** Librarian role ID. */
     public const LIBRARIAN = 2;
 
     /**
-     * Check whether a role_id is one the application supports.
+     * Is this a valid role ID?
      *
-     * @param int $roleId Role ID to check.
-     * @return bool True for Member or Librarian.
+     * @param int $roleId Role ID.
+     * @return bool
      */
     public static function isValid(int $roleId): bool
     {
@@ -33,7 +30,7 @@ final class Role
     }
 
     /**
-     * Human-readable name of a role.
+     * Role name for display.
      *
      * @param int $roleId Role ID.
      * @return string "Member", "Librarian" or "Unknown".
@@ -48,14 +45,11 @@ final class Role
     }
 
     /**
-     * Check a special registration code against the chosen role.
+     * Checks the registration code for the chosen role.
      *
-     * MEMB2026 only works for Member and LIBR2026 only for Librarian,
-     * so someone cannot register as a Librarian with the Member code.
-     *
-     * @param int    $roleId Role the user selected.
-     * @param string $code   Code the user typed.
-     * @return bool True if the code is correct for that role.
+     * @param int    $roleId Chosen role.
+     * @param string $code   Code typed by the user.
+     * @return bool True if the code is right for that role.
      */
     public static function registrationCodeMatches(int $roleId, string $code): bool
     {

@@ -1,20 +1,14 @@
 <?php
 /**
- * Application bootstrap.
- *
- * Every page starts with ONE line:
- *     require_once __DIR__ . '/includes/init.php';            (pages in prototype/)
- *     require_once __DIR__ . '/../includes/init.php';         (pages in prototype/dashboard/)
- *
- * It loads the configuration and helper functions, registers the class
- * autoloader and starts the session, so no page has to repeat this setup.
+ * Startup file included by every page.
+ * Loads the config and helpers, sets up class loading and starts the session.
  *
  * @package MunicipalLibrary
  */
 
 declare(strict_types=1);
 
-/** Absolute filesystem path of the prototype/ folder. */
+/** Path of the prototype folder. */
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/includes/config.php';
@@ -27,11 +21,7 @@ if (!is_file($configFile)) {
 require_once $configFile;
 require_once APP_ROOT . '/includes/helpers.php';
 
-/*
- * Class autoloader: the first time PHP meets a class name it does not know
- * (e.g. `new User(...)`), it calls this function, which loads
- * classes/User.php. One class per file, file name = class name.
- */
+// Loads classes/ClassName.php automatically when a class is first used.
 spl_autoload_register(static function (string $className): void {
     $file = APP_ROOT . '/classes/' . $className . '.php';
 

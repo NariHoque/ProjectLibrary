@@ -1,28 +1,23 @@
-/**
- * Municipal Library - custom styles.
- *
- * Bulma does most of the work; this file only sets the colour theme and
- * styles a few components of our own. Loaded after Bulma so it wins.
- */
+/* Municipal Library - custom styles (loaded after Bulma) */
 
-/* ---------- Theme: Bulma 1.0 builds its colours from these variables ---------- */
+/* ---------- Colours ---------- */
 :root {
-    /* Primary colour = deep teal (#1f6f78) as hue / saturation / lightness */
+    /* Main colour: teal #1f6f78 */
     --bulma-primary-h: 186deg;
     --bulma-primary-s: 59%;
     --bulma-primary-l: 30%;
-    --bulma-primary-invert-l: 100%;      /* white text on primary backgrounds */
-    --bulma-primary-on-scheme-l: 30%;    /* primary-coloured text on white */
+    --bulma-primary-invert-l: 100%;      /* white text on teal */
+    --bulma-primary-on-scheme-l: 30%;    /* teal text on white */
 
     --library-cream: #f4f1ea;
     --library-dark: #2f3448;
 }
 
 html {
-    scroll-behavior: smooth;             /* smooth scrolling for #about, #visit links */
+    scroll-behavior: smooth;             /* smooth scrolling */
 }
 
-/* ---------- Accessibility: "Skip to main content" link for keyboard users ---------- */
+/* ---------- Skip link (keyboard users) ---------- */
 .skip-link {
     position: absolute;
     left: -9999px;
@@ -38,7 +33,7 @@ html {
     top: 1rem;
 }
 
-/* ---------- Hero banner ---------- */
+/* ---------- Hero ---------- */
 .hero-library {
     background: linear-gradient(135deg, #1f6f78 0%, #2f3448 100%);
 }
@@ -48,7 +43,7 @@ html {
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
 
-/* ---------- Service cards: equal heights in each row ---------- */
+/* ---------- Service cards ---------- */
 .service-card {
     height: 100%;
 }
@@ -63,7 +58,7 @@ html {
     border-radius: 12px;
     overflow: hidden;
     background: var(--library-cream);
-    z-index: 0;                          /* keep the map below the navbar dropdown */
+    z-index: 0;                          /* below the navbar menu */
 }
 
 .library-map.map-error {
@@ -74,8 +69,14 @@ html {
     text-align: center;
 }
 
-/* ---------- Navbar: white hamburger icon on the teal bar ---------- */
+/* ---------- Navbar ---------- */
 .navbar.is-primary .navbar-burger {
+    color: #fff;
+}
+
+/* Username label in the navbar */
+.navbar .tag.navbar-user {
+    background-color: rgba(255, 255, 255, 0.18);
     color: #fff;
 }
 
@@ -99,7 +100,7 @@ html {
     color: #f2cc8f;
 }
 
-/* ---------- Mobile adjustments (Bulma's mobile breakpoint is 768px) ---------- */
+/* ---------- Mobile ---------- */
 @media screen and (max-width: 768px) {
     .hero-library .title.is-1 {
         font-size: 2.25rem;
@@ -120,12 +121,12 @@ html {
     padding: 2rem;
 }
 
-/* Show the registration code in capitals as it is typed (the server also uppercases it) */
+/* Registration code in capitals */
 #registration_code {
     text-transform: uppercase;
 }
 
-/* Live password checklist: grey circle -> green tick when a rule is met */
+/* Password checklist */
 .password-checklist {
     margin-top: -0.25rem;
 }
@@ -144,4 +145,29 @@ html {
 
 .password-checklist li.is-met::before {
     content: "✓ ";
+}
+
+/* ---------- Dashboard ---------- */
+.dashboard .menu-list a.is-active {
+    background-color: var(--bulma-primary);
+    color: #fff;
+}
+
+/* Cards move up a little on hover */
+.dashboard-card {
+    display: block;
+    height: 100%;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.dashboard-card:hover,
+.dashboard-card:focus {
+    transform: translateY(-2px);
+    border-color: var(--bulma-primary);
+}
+
+.planned-list {
+    list-style: disc;
+    margin-left: 1.25rem;
 }

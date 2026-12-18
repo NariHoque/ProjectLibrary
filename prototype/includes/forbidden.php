@@ -1,9 +1,6 @@
 <?php
 /**
- * "Forbidden Action" page, shown by Auth::forbidden() when a logged-in
- * user opens a page that belongs to another role. Sent with HTTP 403.
- *
- * Reuses the shared header and footer, so it has the normal navbar.
+ * "Forbidden Action" page, shown when a user opens another role's page.
  *
  * @package MunicipalLibrary
  */

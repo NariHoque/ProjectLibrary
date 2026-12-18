@@ -1,9 +1,6 @@
 <?php
 /**
- * Small reusable helper functions used across all pages.
- *
- * These are plain functions (not a class) because they are stateless
- * one-liners that every view needs, e.g. e($text) inside HTML.
+ * Helper functions used on every page.
  *
  * @package MunicipalLibrary
  */
@@ -11,13 +8,10 @@
 declare(strict_types=1);
 
 /**
- * Escape a value for safe output inside HTML (prevents XSS).
+ * Escapes text for HTML (stops XSS).
  *
- * Always use this when printing anything that came from a user or the database:
- *     <?= e($username) ?>
- *
- * @param string|int|float|null $value The value to escape.
- * @return string HTML-safe text.
+ * @param string|int|float|null $value Value to print.
+ * @return string
  */
 function e(string|int|float|null $value): string
 {
@@ -25,11 +19,9 @@ function e(string|int|float|null $value): string
 }
 
 /**
- * Work out the web path of the prototype/ folder automatically,
- * e.g. "/ProjectLibrary/prototype". This means links keep working
- * whatever folder name the examiner unzips the project into.
+ * Finds the web path of the prototype folder, e.g. "/ProjectLibrary/prototype".
  *
- * @return string Base URL path without a trailing slash ("" if at web root).
+ * @return string
  */
 function base_url(): string
 {
@@ -45,7 +37,7 @@ function base_url(): string
     $docRoot = rtrim(str_replace('\\', '/', $docRoot), '/');
     $appRoot = rtrim(str_replace('\\', '/', $appRoot), '/');
 
-    // Case-insensitive check because Windows paths ignore letter case.
+    // Not case-sensitive (Windows paths).
     if ($docRoot !== '' && stripos($appRoot, $docRoot) === 0) {
         $base = substr($appRoot, strlen($docRoot));
     } else {
@@ -56,10 +48,10 @@ function base_url(): string
 }
 
 /**
- * Build a full URL path to a page inside the application.
+ * Makes a link to a page in the app.
  *
- * @param string $path Path relative to prototype/, e.g. "login.php" or "dashboard/index.php".
- * @return string Absolute URL path, e.g. "/ProjectLibrary/prototype/login.php".
+ * @param string $path Page path, e.g. "login.php".
+ * @return string
  */
 function url(string $path = ''): string
 {
@@ -67,13 +59,10 @@ function url(string $path = ''): string
 }
 
 /**
- * Send the browser to another page and stop the script.
+ * Redirects to another page and stops the script.
  *
- * `exit` is essential: without it PHP keeps running the rest of the
- * page (e.g. protected content) after sending the redirect header.
- *
- * @param string $path Path relative to prototype/, e.g. "login.php".
- * @return void Never returns.
+ * @param string $path Page path.
+ * @return void
  */
 function redirect(string $path): void
 {
@@ -82,10 +71,10 @@ function redirect(string $path): void
 }
 
 /**
- * Store a one-time message to show on the next page (a "flash" message).
+ * Saves a message to show on the next page.
  *
- * @param string $type    Bulma colour: "success", "danger", "warning" or "info".
- * @param string $message Text to display.
+ * @param string $type    "success", "danger", "warning" or "info".
+ * @param string $message Message.
  * @return void
  */
 function set_flash(string $type, string $message): void
@@ -94,9 +83,9 @@ function set_flash(string $type, string $message): void
 }
 
 /**
- * Read the flash message (if any) and delete it so it only shows once.
+ * Gets the saved message and removes it.
  *
- * @return array{type: string, message: string}|null The message, or null if none.
+ * @return array{type: string, message: string}|null
  */
 function get_flash(): ?array
 {
@@ -107,13 +96,9 @@ function get_flash(): ?array
 }
 
 /**
- * Get (or create) this session's CSRF token.
+ * Gets the CSRF token (creates it if needed).
  *
- * The token is a random secret stored in the session and placed in every
- * form. A malicious site cannot read it, so it cannot forge a valid
- * form submission on the user's behalf (Cross-Site Request Forgery).
- *
- * @return string 64-character hexadecimal token.
+ * @return string
  */
 function csrf_token(): string
 {
@@ -125,9 +110,9 @@ function csrf_token(): string
 }
 
 /**
- * Hidden form field containing the CSRF token. Echo it inside every <form>.
+ * Hidden input with the CSRF token, for forms.
  *
- * @return string HTML <input> element.
+ * @return string
  */
 function csrf_field(): string
 {
@@ -135,12 +120,9 @@ function csrf_field(): string
 }
 
 /**
- * Check that a submitted form carried the correct CSRF token.
+ * Checks the CSRF token sent with a form.
  *
- * hash_equals() compares in constant time, so attackers cannot guess the
- * token character by character from response timings.
- *
- * @return bool True if the token matches.
+ * @return bool True if it matches.
  */
 function verify_csrf(): bool
 {

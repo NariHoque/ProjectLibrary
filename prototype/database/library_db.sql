@@ -1,32 +1,15 @@
--- =====================================================================
---  CN5006 Municipal Library Web Application - Database Schema
---  File:      prototype/database/library_db.sql
---  Target:    MySQL 8.0+ / MariaDB 10.4+ (XAMPP compatible)
---  Covers:    Part A (users, roles, login) AND Part B (catalogue,
---             reservations, loans) so the schema never has to be redesigned.
---
---  How to import:
---    phpMyAdmin -> Import -> choose this file -> Go
---    or CLI:     mysql -u root -p < library_db.sql
--- =====================================================================
+-- CN5006 Municipal Library - database
+-- Works with MySQL 8+ / MariaDB 10.4+ (XAMPP).
+-- Import: phpMyAdmin -> Import -> choose this file -> Go
 
--- ---------------------------------------------------------------------
--- 1. Create and select the database
---    utf8mb4 = full Unicode (Greek titles, emoji, etc.).
---    utf8mb4_unicode_ci works on BOTH MySQL and MariaDB
---    (utf8mb4_0900_ai_ci is MySQL-only and breaks MariaDB imports).
--- ---------------------------------------------------------------------
+-- Create the database (utf8mb4 for Greek text)
 CREATE DATABASE IF NOT EXISTS cn5006_library
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
 USE cn5006_library;
 
--- ---------------------------------------------------------------------
--- 2. Drop old objects so the file can be re-imported cleanly.
---    Children are dropped BEFORE parents, otherwise the foreign keys
---    would block the DROP.
--- ---------------------------------------------------------------------
+-- Drop old tables so the file can be imported again (children first)
 DROP VIEW  IF EXISTS v_book_availability;
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS reservations;
@@ -34,11 +17,7 @@ DROP TABLE IF EXISTS books;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS roles;
 
--- =====================================================================
--- TABLE: roles
--- Lookup table for the two user roles (Member, Librarian).
--- IDs are fixed (1, 2) because the PHP code checks role_id values.
--- =====================================================================
+-- Roles (1 = Member, 2 = Librarian)
 CREATE TABLE roles (
     role_id    TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     role_name  VARCHAR(20)      NOT NULL,
@@ -47,12 +26,7 @@ CREATE TABLE roles (
     CONSTRAINT uq_roles_role_name UNIQUE (role_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================================
--- TABLE: users
--- One row per registered account. Passwords are stored ONLY as
--- password_hash() output (bcrypt today = 60 chars; VARCHAR(255) leaves
--- room for stronger future algorithms, as the PHP manual recommends).
--- =====================================================================
+-- Users (passwords stored as hashes only)
 CREATE TABLE users (
     user_id        INT UNSIGNED     NOT NULL AUTO_INCREMENT,
     username       VARCHAR(50)      NOT NULL,
@@ -67,22 +41,14 @@ CREATE TABLE users (
     CONSTRAINT fk_users_role
         FOREIGN KEY (role_id) REFERENCES roles (role_id)
         ON UPDATE CASCADE
-        ON DELETE RESTRICT          -- cannot delete a role still in use
+        ON DELETE RESTRICT          -- can't delete a role in use
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================================
--- TABLE: books
--- IMPORTANT: each row is ONE PHYSICAL COPY (per the brief).
--- Two copies of the same title = two rows with the same ISBN but
--- different book_id and different copy_code (shelf barcode).
--- Availability is NOT stored here; it is derived from active
--- reservations/loans (see v_book_availability) so it can never get
--- out of sync.
--- =====================================================================
+-- Books: each row is one physical copy
 CREATE TABLE books (
     book_id           INT UNSIGNED      NOT NULL AUTO_INCREMENT,
-    copy_code         VARCHAR(20)       NOT NULL,   -- barcode on the physical copy
-    isbn              VARCHAR(13)       NULL,       -- 10 or 13 chars, kept as text (leading zeros, 'X')
+    copy_code         VARCHAR(20)       NOT NULL,   -- barcode
+    isbn              VARCHAR(13)       NULL,       -- text, not a number
     title             VARCHAR(255)      NOT NULL,
     author            VARCHAR(255)      NOT NULL,
     publisher         VARCHAR(150)      NULL,
@@ -99,17 +65,8 @@ CREATE TABLE books (
     INDEX idx_books_isbn   (isbn)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================================
--- TABLE: reservations
--- A member reserves a specific copy. History is kept: rows are never
--- deleted, only their status changes.
---
--- active_flag is a generated column: 1 when status = 'active',
--- otherwise NULL. A UNIQUE index on (book_id, active_flag) therefore
--- allows MANY past reservations of a copy but only ONE active one,
--- because UNIQUE indexes ignore NULLs. This enforces the brief's rule
--- at database level, not just in PHP.
--- =====================================================================
+-- Reservations
+-- active_flag + the unique key allow only one active reservation per copy
 CREATE TABLE reservations (
     reservation_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id         INT UNSIGNED NOT NULL,
@@ -134,12 +91,8 @@ CREATE TABLE reservations (
     INDEX idx_reservations_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================================
--- TABLE: loans
--- A copy physically lent to a member. A loan is "active" while
--- returned_at IS NULL. Same generated-column trick: only ONE open
--- loan per copy at any time.
--- =====================================================================
+-- Loans (returned_at is NULL while the book is out)
+-- active_flag + the unique key allow only one open loan per copy
 CREATE TABLE loans (
     loan_id      INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id      INT UNSIGNED NOT NULL,
@@ -163,12 +116,7 @@ CREATE TABLE loans (
     INDEX idx_loans_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================================
--- VIEW: v_book_availability
--- Every copy plus a computed is_available flag (1 = can be reserved).
--- A copy is unavailable if it has an active reservation OR an open loan.
--- Part B can simply run: SELECT * FROM v_book_availability WHERE is_available = 1;
--- =====================================================================
+-- View: is each copy available? (no active reservation or open loan)
 CREATE VIEW v_book_availability AS
 SELECT
     b.book_id,
@@ -186,26 +134,23 @@ SELECT
     END AS is_available
 FROM books b;
 
--- =====================================================================
--- SEED DATA
--- =====================================================================
+-- Sample data
 
--- Roles: fixed IDs that the PHP code relies on (1 = Member, 2 = Librarian)
+-- Roles
 INSERT INTO roles (role_id, role_name) VALUES
     (1, 'Member'),
     (2, 'Librarian');
 
--- Demo accounts so the examiner can test RBAC immediately.
+-- Demo accounts:
 --   member@library.test    / Member2026!
 --   librarian@library.test / Librarian2026!
--- Hashes generated with PHP password_hash(..., PASSWORD_DEFAULT) (bcrypt).
 INSERT INTO users (username, email, password_hash, role_id) VALUES
     ('demo_member',    'member@library.test',
      '$2y$10$6BgPo2/eGj2NPkdHQluU3OcfTm6wltjnkd/7j8/U8fQQus/c8NIBq', 1),
     ('demo_librarian', 'librarian@library.test',
      '$2y$10$6UfpaOlDb0XGUv09HAbBEenx8l8.V78Wn.YyQXCE.lTCdthYZLzgy', 2);
 
--- Sample catalogue. Note rows 1 and 2: same ISBN/title, two physical copies.
+-- Sample books (BK-0001 and BK-0002 are two copies of the same book)
 INSERT INTO books (copy_code, isbn, title, author, publisher, publication_year, category) VALUES
     ('BK-0001', '9780141439518', 'Pride and Prejudice',      'Jane Austen',          'Penguin Classics', 2003, 'Classic Fiction'),
     ('BK-0002', '9780141439518', 'Pride and Prejudice',      'Jane Austen',          'Penguin Classics', 2003, 'Classic Fiction'),
